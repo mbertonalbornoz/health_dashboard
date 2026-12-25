@@ -1,5 +1,7 @@
-# Real health data stays on your computer
+# Real health data and personal notes stay on your computer
 data.json
 index.html
+CLAUDE.local.md
+.idea/
 .DS_Store
 __pycache__/
