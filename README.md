@@ -19,7 +19,7 @@ Double-clicking the file in Finder does the same. On Linux use `xdg-open`, and o
 A fresh clone only has `sample.html`, because `index.html` holds real data and is not in Git. If you changed `template.html` or `data.json`, build first and then open or reload the page:
 
 ```
-python3 build.py && open index.html
+uv run build.py && open index.html
 ```
 
 To jump to one screen, open the page and add its name to the end of the address: `#today`, `#strength`, `#competitions`, `#calendar`, `#workouts`, `#analyzer`, `#health`, `#year`, `#memory` or `#wearables`.
@@ -42,7 +42,11 @@ If you are an assistant picking this up, read `CLAUDE.local.md` first if it is t
 | `data.sample.json` | The invented data | Yes |
 | `sample.html` | The built page with the invented data | Yes |
 | `photo.jpg` | The background | Yes |
+| `refresh.py` | Pulls new numbers from Tarin, rebuilds and opens the page | Yes |
+| `cloud_refresh.py` | The same refresh for the private online page, run by a daily Claude cloud task. A copy sits beside that page; after an edit, upload it again and update the checksum in the task | Yes |
+| `pyproject.toml`, `uv.lock` | The uv project: Python version, no dependencies | Yes |
 | `data.json` | The real data | **No** |
+| `data.backup.json` | The real data before the last refresh | **No** |
 | `index.html` | The built page with the real data | **No** |
 | `CLAUDE.local.md` | The owner's private context | **No** |
 
@@ -51,12 +55,12 @@ If you are an assistant picking this up, read `CLAUDE.local.md` first if it is t
 ## Build
 
 ```
-python3 build.py            # data.json -> index.html (real data)
-python3 build.py --sample   # data.sample.json -> sample.html (public)
-python3 make_sample.py      # rebuild the invented data
+uv run build.py            # data.json -> index.html (real data)
+uv run build.py --sample   # data.sample.json -> sample.html (public)
+uv run make_sample.py      # rebuild the invented data
 ```
 
-After a change to `template.html`, run both builds. Python's standard library is enough.
+After a change to `template.html`, run both builds. `python3 build.py` works too; there is nothing to install.
 
 To start with your own numbers, copy `data.sample.json` to `data.json`, set `sample` to `false` and replace the values.
 
@@ -104,6 +108,14 @@ Heart rate zones start at 50, 60, 70, 80 and 90% of `maxHr`. Heart rate drift is
 
 The numbers come from Tarin, through its connector. In Claude Code, `/mcp` shows whether it is connected. A connector added on claude.ai also appears in Claude Code when you are signed in with the same account.
 
+For the daily numbers, one command pulls, rebuilds and opens the page. It needs Claude Code, signed in with the Tarin connector:
+
+```
+uv run refresh.py
+```
+
+It keeps the previous numbers in `data.backup.json`. It does not update the `run` and `metcon` charts in the analyzer, `maxHr`, the day counts in `devices`, or the written sentences. For those, or to do it all by hand:
+
 1. Pull with the Tarin tools: `get_sources`, `get_activities`, `get_sleep`, `get_daily_metrics`, `get_training_state` and `get_strength`, and `get_activity_stream` for a new run or CrossFit session. Ask for long periods in several windows and check the first date that comes back, because long answers are cut short without much warning.
 2. Update `data.json` and keep the shapes above:
    - Sports: "traditional strength training" is strength, "cross training" is CrossFit, "running" is run, "walking" and "hiking" are walk, and the rest is other.
@@ -111,7 +123,7 @@ The numbers come from Tarin, through its connector. In Claude Code, `/mcp` shows
    - HRV: use only `hrv_rmssd_ms`. The SDNN value is a different measure and must not be mixed in.
    - Body: add new weigh-ins to the old ones, do not replace the list.
 3. Set `pulled` to today, and reread the written sentences.
-4. Run `python3 build.py`, open `index.html` and look at all ten screens.
+4. Run `uv run build.py`, open `index.html` and look at all ten screens.
 
 ## Rules for changes
 

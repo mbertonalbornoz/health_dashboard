@@ -1,0 +1,6 @@
+[project]
+name = "health-dashboard"
+version = "0.1.0"
+description = "A training and health dashboard in a single HTML file"
+requires-python = ">=3.12"
+dependencies = []
